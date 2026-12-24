@@ -4,6 +4,16 @@
         "node": "22"
     },
     "steps": {
+        // phpredis 6.4.0 fails to compile here ("Cannot find php_phpser_api.h"), so
+        // install 6.3.0 first. Empty deployOutputs keeps this step's /app (FrankenPHP's
+        // welcome page) out of the final image.
+        "extensions": {
+            "commands": [
+                "install-php-extensions redis-6.3.0",
+                "..."
+            ],
+            "deployOutputs": []
+        },
         "build": {
             "commands": [
                 "php artisan wayfinder:generate --path=resources/js/Generated --no-interaction",
