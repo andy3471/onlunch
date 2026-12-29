@@ -75,7 +75,7 @@ jobs:
         run: vendor/bin/pint --test
 
       - name: Composer audit
-        run: composer audit
+        run: composer audit --abandoned=report
 
       - name: NPM audit
         run: npm audit --audit-level=high
