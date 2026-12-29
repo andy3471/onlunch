@@ -8,7 +8,9 @@ use App\Models\Site;
 use App\Models\Team;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/** @extends Factory<Team> */
+/**
+ * @extends Factory<Team>
+ */
 class TeamFactory extends Factory
 {
     protected $model = Team::class;

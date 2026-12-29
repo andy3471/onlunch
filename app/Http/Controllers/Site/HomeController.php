@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Site;
 
-use App\Http\Controllers\Controller;
-
 use App\Actions\Home\BuildHomePageAction;
+use App\Http\Controllers\Controller;
 use App\Models\Site;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

@@ -8,7 +8,9 @@ use App\Models\Site;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
-/** @extends Factory<Site> */
+/**
+ * @extends Factory<Site>
+ */
 class SiteFactory extends Factory
 {
     protected $model = Site::class;
