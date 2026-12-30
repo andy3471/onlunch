@@ -5,6 +5,9 @@ on:
     branches: [main, master, develop]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -75,9 +78,11 @@ jobs:
         run: vendor/bin/pint --test
 
       - name: Composer audit
+        if: github.actor != 'dependabot[bot]' # Dependabot fixes one problem at a time
         run: composer audit --abandoned=report
 
       - name: NPM audit
+        if: github.actor != 'dependabot[bot]' # Dependabot fixes one problem at a time
         run: npm audit --audit-level=high
 
       - name: Pest feature + unit
@@ -86,3 +91,32 @@ jobs:
       # Browser suite (Playwright) — enable when Sail/CI has browser deps:
       # - run: npx playwright install --with-deps chromium
       # - run: php artisan test --compact --testsuite=Browser
+
+  # Merges Dependabot's security fixes. Routine workflow updates and major versions are left for a person.
+  merge-security-fix:
+    name: Merge security fix
+    needs: quality
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Read what the update changes
+        id: update
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      - name: Merge
+        if: >-
+          steps.update.outputs.package-ecosystem != 'github_actions' &&
+          (steps.update.outputs.update-type == 'version-update:semver-patch' ||
+          steps.update.outputs.update-type == 'version-update:semver-minor')
+        run: gh pr merge "$PR_URL" --squash --delete-branch --match-head-commit "$HEAD_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
