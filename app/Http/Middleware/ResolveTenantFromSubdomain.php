@@ -30,8 +30,6 @@ class ResolveTenantFromSubdomain
         $request->attributes->set('tenant', $site);
         URL::defaults(['tenant' => $site->slug]);
 
-        view()->share('currentSite', $site);
-
         return $next($request);
     }
 }
