@@ -5,11 +5,12 @@
     },
     "steps": {
         // phpredis 6.4.0 fails to compile here ("Cannot find php_phpser_api.h"), so
-        // install 6.3.0 first. Empty deployOutputs keeps this step's /app (FrankenPHP's
-        // welcome page) out of the final image.
+        // install 6.3.0 first. pcntl is required by Octane's signal handling. Empty
+        // deployOutputs keeps this step's /app (FrankenPHP's welcome page) out of the
+        // final image.
         "extensions": {
             "commands": [
-                "install-php-extensions redis-6.3.0",
+                "install-php-extensions redis-6.3.0 pcntl",
                 "..."
             ],
             "deployOutputs": []
